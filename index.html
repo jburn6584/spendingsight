@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Money Perspective</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Money Perspective</h1>
+            <p class="subtitle">See how your spending impacts your income</p>
+        </header>
+
+        <section class="income-section">
+            <h2>Your Income</h2>
+            <div class="income-input-group">
+                <div class="radio-group">
+                    <label>
+                        <input type="radio" name="incomeType" value="yearly" checked>
+                        Yearly Salary
+                    </label>
+                    <label>
+                        <input type="radio" name="incomeType" value="hourly">
+                        Hourly Rate
+                    </label>
+                </div>
+                
+                <div class="input-wrapper">
+                    <span class="currency-symbol">$</span>
+                    <input type="number" id="incomeAmount" placeholder="Enter amount" min="0" step="0.01">
+                    <span id="incomeLabel" class="input-label">per year</span>
+                </div>
+                
+                <div id="hoursPerWeek" class="hours-input" style="display: none;">
+                    <label for="weeklyHours">Hours per week:</label>
+                    <input type="number" id="weeklyHours" value="40" min="1" max="168" step="0.5">
+                </div>
+                
+                <div class="hours-input" id="hoursPerYearInput">
+                    <label for="hoursPerYear">Hours worked per year:</label>
+                    <input type="number" id="hoursPerYear" value="2080" min="1" step="1">
+                    <span class="input-hint">(Default: 2080 = 40 hrs/week × 52 weeks)</span>
+                </div>
+            </div>
+
+            <div class="income-breakdown">
+                <div class="breakdown-item">
+                    <span class="label">Yearly:</span>
+                    <span class="value" id="yearlyIncome">$0.00</span>
+                </div>
+                <div class="breakdown-item">
+                    <span class="label">Monthly:</span>
+                    <span class="value" id="monthlyIncome">$0.00</span>
+                </div>
+                <div class="breakdown-item">
+                    <span class="label">Weekly:</span>
+                    <span class="value" id="weeklyIncome">$0.00</span>
+                </div>
+                <div class="breakdown-item">
+                    <span class="label">Daily:</span>
+                    <span class="value" id="dailyIncome">$0.00</span>
+                </div>
+                <div class="breakdown-item">
+                    <span class="label">Hourly:</span>
+                    <span class="value" id="hourlyIncome">$0.00</span>
+                </div>
+            </div>
+        </section>
+
+        <section class="payments-section">
+            <div class="section-header">
+                <h2>Your Payments</h2>
+                <div class="header-actions">
+                    <button id="compareSelectedBtn" class="btn-compare" style="display: none;">Compare Selected</button>
+                    <button id="addPaymentBtn" class="btn-primary">+ Add Payment</button>
+                </div>
+            </div>
+
+            <div id="paymentsContainer" class="payments-container">
+                <!-- Payment items will be added here dynamically -->
+            </div>
+
+            <div id="emptyState" class="empty-state">
+                <p>No payments added yet. Click "Add Payment" to get started!</p>
+            </div>
+        </section>
+
+        <section class="hours-section" id="hoursSection" style="display: none;">
+            <h2>Hours Needed to Cover Payments</h2>
+            <p class="section-description">See how many hours of work each payment requires</p>
+            
+            <div id="hoursBreakdownContainer" class="hours-breakdown-container">
+                <!-- Hours breakdown items will be added here -->
+            </div>
+            
+            <div class="hours-summary">
+                <div class="hours-summary-item">
+                    <span class="label">Total hours needed for all payments:</span>
+                    <span class="value" id="totalHoursNeeded">0 hours</span>
+                </div>
+                <div class="hours-summary-item">
+                    <span class="label">Percentage of work year:</span>
+                    <span class="value" id="percentageOfYear">0%</span>
+                </div>
+                <div class="hours-summary-item">
+                    <span class="label">Remaining work hours:</span>
+                    <span class="value" id="remainingHours">0 hours</span>
+                </div>
+            </div>
+        </section>
+
+        <section class="summary-section">
+            <h2>Financial Summary</h2>
+            
+            <div class="summary-card total-remaining">
+                <h3>Remaining Income</h3>
+                <div class="amount" id="remainingYearly">$0.00</div>
+                <div class="percentage" id="remainingPercentage">100%</div>
+            </div>
+
+            <div class="summary-card total-spent">
+                <h3>Total Annual Spending</h3>
+                <div class="amount" id="totalSpent">$0.00</div>
+                <div class="percentage" id="spentPercentage">0%</div>
+            </div>
+
+            <div class="impact-breakdown" id="impactBreakdown">
+                <h3>Payment Impact Breakdown</h3>
+                <div id="impactList" class="impact-list">
+                    <!-- Impact items will be added here -->
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Payment Modal -->
+    <div id="paymentModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Add Payment</h3>
+                <button class="close-btn" id="closeModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="paymentName">Payment Name</label>
+                    <input type="text" id="paymentName" placeholder="e.g., Netflix, Rent, Car Payment">
+                </div>
+
+                <div class="form-group">
+                    <label for="paymentAmount">Amount</label>
+                    <div class="input-wrapper">
+                        <span class="currency-symbol">$</span>
+                        <input type="number" id="paymentAmount" placeholder="0.00" min="0" step="0.01">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="paymentFrequency">Frequency</label>
+                    <select id="paymentFrequency">
+                        <option value="daily">Daily</option>
+                        <option value="weekly">Weekly</option>
+                        <option value="biweekly">Bi-Weekly (Every 2 weeks)</option>
+                        <option value="semimonthly">Semi-Monthly (Twice a month)</option>
+                        <option value="monthly" selected>Monthly</option>
+                        <option value="quarterly">Quarterly (Every 3 months)</option>
+                        <option value="semiannual">Semi-Annually (Twice a year)</option>
+                        <option value="yearly">Yearly</option>
+                        <option value="custom">Custom (Days)</option>
+                    </select>
+                </div>
+
+                <div class="form-group" id="customDaysGroup" style="display: none;">
+                    <label for="customDays">Every X Days</label>
+                    <input type="number" id="customDays" placeholder="30" min="1" step="1">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" id="cancelBtn">Cancel</button>
+                <button class="btn-primary" id="savePaymentBtn">Save Payment</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Savings Calculator Modal -->
+    <div id="savingsModal" class="modal">
+        <div class="modal-content savings-modal">
+            <div class="modal-header">
+                <h3>Savings Calculator</h3>
+                <button class="close-btn" id="closeSavingsModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <h4 id="savingsPaymentName" class="savings-title"></h4>
+                
+                <div class="savings-comparison">
+                    <div class="current-cost-card">
+                        <h5>Current Cost</h5>
+                        <div class="cost-amount" id="currentCostAmount">$0.00</div>
+                        <div class="cost-frequency" id="currentCostFrequency">Monthly</div>
+                        <div class="cost-yearly">
+                            <span class="label">Yearly:</span>
+                            <span class="value" id="currentYearlyCost">$0.00</span>
+                        </div>
+                        <div class="cost-hours">
+                            <span class="label">Hours of work:</span>
+                            <span class="value" id="currentHoursNeeded">0 hrs</span>
+                        </div>
+                    </div>
+                    
+                    <div class="arrow-divider">→</div>
+                    
+                    <div class="alternative-cost-card">
+                        <h5>Alternative Cost</h5>
+                        <div class="form-group">
+                            <label for="alternativeCost">New cost per payment:</label>
+                            <div class="input-wrapper">
+                                <span class="currency-symbol">$</span>
+                                <input type="number" id="alternativeCost" placeholder="0.00" min="0" step="0.01" value="0">
+                            </div>
+                        </div>
+                        <div class="cost-yearly">
+                            <span class="label">Yearly:</span>
+                            <span class="value" id="alternativeYearlyCost">$0.00</span>
+                        </div>
+                        <div class="cost-hours">
+                            <span class="label">Hours of work:</span>
+                            <span class="value" id="alternativeHoursNeeded">0 hrs</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="savings-results">
+                    <h5>Your Savings</h5>
+                    
+                    <div class="savings-grid">
+                        <div class="savings-stat">
+                            <div class="stat-label">Per Payment</div>
+                            <div class="stat-value" id="savingsPerPayment">$0.00</div>
+                        </div>
+                        <div class="savings-stat">
+                            <div class="stat-label">Per Year</div>
+                            <div class="stat-value highlight" id="savingsPerYear">$0.00</div>
+                        </div>
+                        <div class="savings-stat">
+                            <div class="stat-label">Work Hours Saved/Year</div>
+                            <div class="stat-value" id="hoursSaved">0 hrs</div>
+                        </div>
+                        <div class="savings-stat">
+                            <div class="stat-label">% of Income Reclaimed</div>
+                            <div class="stat-value" id="percentReclaimed">0%</div>
+                        </div>
+                    </div>
+                    
+                    <div class="long-term-projections">
+                        <h6>Long-term Impact</h6>
+                        <div class="projection-grid">
+                            <div class="projection-item">
+                                <span class="projection-period">5 years:</span>
+                                <span class="projection-amount" id="savings5Year">$0.00</span>
+                            </div>
+                            <div class="projection-item">
+                                <span class="projection-period">10 years:</span>
+                                <span class="projection-amount" id="savings10Year">$0.00</span>
+                            </div>
+                            <div class="projection-item">
+                                <span class="projection-period">20 years:</span>
+                                <span class="projection-amount" id="savings20Year">$0.00</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="savings-insights" id="savingsInsights">
+                        <!-- Dynamic insights will be added here -->
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" id="closeSavingsBtn">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Combined Savings Calculator Modal -->
+    <div id="combinedSavingsModal" class="modal">
+        <div class="modal-content combined-savings-modal">
+            <div class="modal-header">
+                <h3>Combined Savings Calculator</h3>
+                <button class="close-btn" id="closeCombinedSavingsModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="combined-summary">
+                    <div class="combined-stat">
+                        <span class="label">Total Current Annual Cost:</span>
+                        <span class="value" id="combinedCurrentTotal">$0.00</span>
+                    </div>
+                    <div class="combined-stat">
+                        <span class="label">Current Hours Needed:</span>
+                        <span class="value" id="combinedCurrentHours">0 hrs</span>
+                    </div>
+                </div>
+
+                <div class="combined-payments-list">
+                    <h5>Adjust Alternative Costs</h5>
+                    <div id="combinedPaymentsList">
+                        <!-- Individual payment adjustments will go here -->
+                    </div>
+                </div>
+
+                <div class="combined-totals">
+                    <div class="combined-stat alternative">
+                        <span class="label">Total Alternative Annual Cost:</span>
+                        <span class="value" id="combinedAlternativeTotal">$0.00</span>
+                    </div>
+                    <div class="combined-stat alternative">
+                        <span class="label">Alternative Hours Needed:</span>
+                        <span class="value" id="combinedAlternativeHours">0 hrs</span>
+                    </div>
+                </div>
+                
+                <div class="savings-results">
+                    <h5>Combined Savings</h5>
+                    
+                    <div class="savings-grid">
+                        <div class="savings-stat">
+                            <div class="stat-label">Total Yearly Savings</div>
+                            <div class="stat-value highlight" id="combinedSavingsPerYear">$0.00</div>
+                        </div>
+                        <div class="savings-stat">
+                            <div class="stat-label">Work Hours Saved/Year</div>
+                            <div class="stat-value" id="combinedHoursSaved">0 hrs</div>
+                        </div>
+                        <div class="savings-stat">
+                            <div class="stat-label">% of Income Reclaimed</div>
+                            <div class="stat-value" id="combinedPercentReclaimed">0%</div>
+                        </div>
+                        <div class="savings-stat">
+                            <div class="stat-label">Monthly Savings</div>
+                            <div class="stat-value" id="combinedMonthlySavings">$0.00</div>
+                        </div>
+                    </div>
+                    
+                    <div class="long-term-projections">
+                        <h6>Long-term Impact</h6>
+                        <div class="projection-grid">
+                            <div class="projection-item">
+                                <span class="projection-period">5 years:</span>
+                                <span class="projection-amount" id="combinedSavings5Year">$0.00</span>
+                            </div>
+                            <div class="projection-item">
+                                <span class="projection-period">10 years:</span>
+                                <span class="projection-amount" id="combinedSavings10Year">$0.00</span>
+                            </div>
+                            <div class="projection-item">
+                                <span class="projection-period">20 years:</span>
+                                <span class="projection-amount" id="combinedSavings20Year">$0.00</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="savings-insights" id="combinedSavingsInsights">
+                        <!-- Dynamic insights will be added here -->
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" id="closeCombinedSavingsBtn">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
